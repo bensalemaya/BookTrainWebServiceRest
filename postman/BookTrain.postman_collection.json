@@ -1,0 +1,473 @@
+{
+  "info": {
+    "name": "TP2 REST - BookTrain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Lister les trains",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Contient TR123\", function () { pm.expect(pm.response.text()).to.include(\"TR123\"); });",
+              "pm.test(\"Contient TR129\", function () { pm.expect(pm.response.text()).to.include(\"TR129\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Consulter le train TR123",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/numTrain-TR123",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "numTrain-TR123"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Contient TR123\", function () { pm.expect(pm.response.text()).to.include(\"TR123\"); });",
+              "pm.test(\"Ne contient pas TR127\", function () { pm.expect(pm.response.text()).to.not.include(\"TR127\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Rechercher des trains",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/search?departure=poitiers&arrival=paris&arrivalhour=1400",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "departure",
+              "value": "poitiers"
+            },
+            {
+              "key": "arrival",
+              "value": "paris"
+            },
+            {
+              "key": "arrivalhour",
+              "value": "1400"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ne contient pas TR123\", function () { pm.expect(pm.response.text()).to.not.include(\"TR123\"); });",
+              "pm.test(\"Contient TR127\", function () { pm.expect(pm.response.text()).to.include(\"TR127\"); });",
+              "pm.test(\"Contient TR129\", function () { pm.expect(pm.response.text()).to.include(\"TR129\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Creer une reservation",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "numTrain",
+              "value": "TR123",
+              "type": "text"
+            },
+            {
+              "key": "numberPlaces",
+              "value": "2",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+              "var m = pm.response.text().match(/<bookNumber>(.*?)<\\/bookNumber>/);",
+              "if (m) { pm.collectionVariables.set(\"bookNumber\", m[1]); }",
+              "pm.test(\"Contient <numberPlaces>2<\", function () { pm.expect(pm.response.text()).to.include(\"<numberPlaces>2<\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Lister les reservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Contient TR123\", function () { pm.expect(pm.response.text()).to.include(\"TR123\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Consulter la reservation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains/{{bookNumber}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains",
+            "{{bookNumber}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Contient <numberPlaces>2<\", function () { pm.expect(pm.response.text()).to.include(\"<numberPlaces>2<\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Modifier la reservation",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains/{{bookNumber}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains",
+            "{{bookNumber}}"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "numberPlaces",
+              "value": "5",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Contient <numberPlaces>5<\", function () { pm.expect(pm.response.text()).to.include(\"<numberPlaces>5<\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Supprimer la reservation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains/{{bookNumber}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains",
+            "{{bookNumber}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Verifier la suppression",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains/{{bookNumber}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains",
+            "{{bookNumber}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Train inexistant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/numTrain-TR999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "numTrain-TR999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reserver un train inexistant",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "numTrain",
+              "value": "TR999",
+              "type": "text"
+            },
+            {
+              "key": "numberPlaces",
+              "value": "1",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Nombre de places invalide",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/booktrains",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "booktrains"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "numTrain",
+              "value": "TR123",
+              "type": "text"
+            },
+            {
+              "key": "numberPlaces",
+              "value": "0",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Heure invalide",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trains/search?arrivalhour=abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trains",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "arrivalhour",
+              "value": "abc"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/BookTrainWebServiceRest/resources"
+    },
+    {
+      "key": "bookNumber",
+      "value": ""
+    }
+  ]
+}
